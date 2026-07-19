@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ass-font-matcher-api"
+version = "0.1.0"
+description = "FastAPI service that indexes and matches ASS subtitle fonts"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "fonttools>=4.59,<5",
+  "pydantic>=2.10,<3",
+  "uvicorn[standard]>=0.34,<1",
+]
+
+[project.optional-dependencies]
+test = [
+  "httpx>=0.28,<1",
+  "pytest>=8.3,<9",
+  "pytest-cov>=6,<7",
+]
+
+[project.scripts]
+fontmatcher = "fontmatcher.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fontmatcher"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["fontmatcher"]
+branch = true

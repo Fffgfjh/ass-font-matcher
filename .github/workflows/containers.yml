@@ -1,0 +1,30 @@
+name: Containers
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/**"
+      - "compose.yml"
+      - ".github/workflows/containers.yml"
+  pull_request:
+    paths:
+      - "apps/**"
+      - "compose.yml"
+      - ".github/workflows/containers.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Compose
+        run: docker compose config --quiet
+      - name: Build API image
+        run: docker build --tag ass-font-matcher-api:test apps/api
+      - name: Build web image
+        run: docker build --tag ass-font-matcher-web:test apps/web

@@ -1,0 +1,9 @@
+.pytest_cache
+.coverage
+__pycache__
+*.pyc
+tests
+data
+task_plan.md
+findings.md
+progress.md

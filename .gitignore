@@ -1,0 +1,42 @@
+# Environment and local runtime state
+.env
+.env.*
+!.env.example
+data/
+fonts/
+external-manifest.local.json
+*.torrent
+*.xz
+*.ttf
+*.otf
+*.ttc
+*.otc
+*.fon
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.venv/
+venv/
+
+# Node / Vite
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local planning notes
+task_plan.md
+findings.md
+progress.md

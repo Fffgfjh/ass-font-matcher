@@ -1,0 +1,89 @@
+name: ass-font-matcher
+
+x-container-defaults: &container-defaults
+  restart: unless-stopped
+  read_only: true
+  init: true
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  api:
+    <<: *container-defaults
+    build:
+      context: ./apps/api
+    environment:
+      FONTMATCH_DB_PATH: ${FONTMATCH_DB_PATH:-/data/catalog.db}
+      FONTMATCH_LOCAL_ROOT: ${FONTMATCH_LOCAL_ROOT:-/fonts}
+      FONTMATCH_EXTERNAL_HOST_ALLOWLIST: ${FONTMATCH_EXTERNAL_HOST_ALLOWLIST:-pan.acgrip.com}
+      FONTMATCH_CORS_ORIGINS: ${FONTMATCH_CORS_ORIGINS:-}
+    volumes:
+      - fontmatch-data:/data
+      - type: bind
+        source: ${FONTMATCH_FONTS_PATH:-./fonts}
+        target: /fonts
+        read_only: true
+        bind:
+          create_host_path: true
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+    expose:
+      - "8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3).read()
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+        reservations:
+          memory: 256M
+
+  web:
+    <<: *container-defaults
+    build:
+      context: ./apps/web
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - ${FONTMATCH_BIND_ADDRESS:-127.0.0.1}:${FONTMATCH_BIND_PORT:-8455}:8080
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+      - /var/cache/nginx:size=32m,mode=0755,uid=101,gid=101
+      - /var/run:size=4m,mode=0755,uid=101,gid=101
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -qO-
+        - http://127.0.0.1:8080/
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 256M
+        reservations:
+          memory: 32M
+
+volumes:
+  fontmatch-data:

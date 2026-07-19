@@ -1,0 +1,20 @@
+# Candidate snippet only. Review it, create a password hash if authentication is
+# desired, and then copy it to /etc/caddy/conf.d/font.766113.xyz.caddy.
+font.766113.xyz {
+	encode zstd gzip
+
+	# Optional private-site authentication. Generate a hash with:
+	#   caddy hash-password
+	# Then uncomment the block and replace the placeholders. Never commit the hash.
+	# basic_auth {
+	# 	<username> <password-hash>
+	# }
+
+	reverse_proxy 127.0.0.1:8455
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		-Server
+	}
+}
